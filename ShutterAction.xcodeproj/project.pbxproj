@@ -1,0 +1,598 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		36D1141A79FFC3E4043297C8 /* ShutterCapture.appex in Embed ExtensionKit Extensions */ = {isa = PBXBuildFile; fileRef = AEC6E872645B93856026E704 /* ShutterCapture.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		7BEC69D36596A2A236117D98 /* ShutterWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = E73AAE88EF8BF4577939D2D6 /* ShutterWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		85535A80B864C6CFC10BC33C /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 46F86FAA6BBF9AC94A7E4595 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = D558D4FAB1D514D177D3BE69;
+			remoteInfo = ShutterWidgets;
+		};
+		EB9B4F36F72A3F5255B71850 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 46F86FAA6BBF9AC94A7E4595 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 086C6BEF7A209A14E30A3AB3;
+			remoteInfo = ShutterCapture;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		4634629E2D4F3DD740BA98B5 /* Embed ExtensionKit Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "$(EXTENSIONS_FOLDER_PATH)";
+			dstSubfolderSpec = 16;
+			files = (
+				36D1141A79FFC3E4043297C8 /* ShutterCapture.appex in Embed ExtensionKit Extensions */,
+			);
+			name = "Embed ExtensionKit Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		93E11FBD3486904D145A6A17 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				7BEC69D36596A2A236117D98 /* ShutterWidgets.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		AE9CFA4A4EFC4B631F19B9D1 /* ShutterAction.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ShutterAction.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		AEC6E872645B93856026E704 /* ShutterCapture.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.extensionkit-extension"; includeInIndex = 0; path = ShutterCapture.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		E73AAE88EF8BF4577939D2D6 /* ShutterWidgets.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = ShutterWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		33618998AF44445727CF5D92 /* Exceptions for "ShutterWidgets" folder in "ShutterWidgets" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = D558D4FAB1D514D177D3BE69 /* ShutterWidgets */;
+		};
+		78E99CE44354E5D815EF36FB /* Exceptions for "ShutterCapture" folder in "ShutterCapture" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = 086C6BEF7A209A14E30A3AB3 /* ShutterCapture */;
+		};
+		DBA7D381269FDCD75C35C004 /* Exceptions for "ShutterAction" folder in "ShutterAction" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = E92819776D1D900150F17949 /* ShutterAction */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		0C85774DE040F51DF6392709 /* ShutterCapture */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				78E99CE44354E5D815EF36FB /* Exceptions for "ShutterCapture" folder in "ShutterCapture" target */,
+			);
+			path = ShutterCapture;
+			sourceTree = "<group>";
+		};
+		1FBA5ABDACC3E06E44EE5D3C /* ShutterAction */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				DBA7D381269FDCD75C35C004 /* Exceptions for "ShutterAction" folder in "ShutterAction" target */,
+			);
+			path = ShutterAction;
+			sourceTree = "<group>";
+		};
+		5EC98E1CEFBCBC5171BCAA7D /* ShutterWidgets */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				33618998AF44445727CF5D92 /* Exceptions for "ShutterWidgets" folder in "ShutterWidgets" target */,
+			);
+			path = ShutterWidgets;
+			sourceTree = "<group>";
+		};
+		BC4E9BE27FE79A75472CD249 /* Shared */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Shared;
+			sourceTree = "<group>";
+		};
+/* End PBXFileSystemSynchronizedRootGroup section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		1AB7413DCCC68010A0A7AE72 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		2C51D5931A370D9217084403 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F72F053D4455B87BA57FD8AA /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		2B731CEFC6751AAE0EC69B98 = {
+			isa = PBXGroup;
+			children = (
+				1FBA5ABDACC3E06E44EE5D3C /* ShutterAction */,
+				0C85774DE040F51DF6392709 /* ShutterCapture */,
+				5EC98E1CEFBCBC5171BCAA7D /* ShutterWidgets */,
+				BC4E9BE27FE79A75472CD249 /* Shared */,
+				86024CAD1E83101D97359D73 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		86024CAD1E83101D97359D73 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				AE9CFA4A4EFC4B631F19B9D1 /* ShutterAction.app */,
+				AEC6E872645B93856026E704 /* ShutterCapture.appex */,
+				E73AAE88EF8BF4577939D2D6 /* ShutterWidgets.appex */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		086C6BEF7A209A14E30A3AB3 /* ShutterCapture */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 9FEE68B8371762F96C63FC0B /* Build configuration list for PBXNativeTarget "ShutterCapture" */;
+			buildPhases = (
+				4807A07D9EFDCC76BB861B5E /* Sources */,
+				2C51D5931A370D9217084403 /* Frameworks */,
+				D8C6B662B548C623B576B35C /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				0C85774DE040F51DF6392709 /* ShutterCapture */,
+				BC4E9BE27FE79A75472CD249 /* Shared */,
+			);
+			name = ShutterCapture;
+			packageProductDependencies = (
+			);
+			productName = ShutterCapture;
+			productReference = AEC6E872645B93856026E704 /* ShutterCapture.appex */;
+			productType = "com.apple.product-type.extensionkit-extension";
+		};
+		D558D4FAB1D514D177D3BE69 /* ShutterWidgets */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = E09573B80BB7E23BE17D1191 /* Build configuration list for PBXNativeTarget "ShutterWidgets" */;
+			buildPhases = (
+				C301B94D2E307DC685551BA0 /* Sources */,
+				1AB7413DCCC68010A0A7AE72 /* Frameworks */,
+				E61ED259159415D436C153FC /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				5EC98E1CEFBCBC5171BCAA7D /* ShutterWidgets */,
+				BC4E9BE27FE79A75472CD249 /* Shared */,
+			);
+			name = ShutterWidgets;
+			packageProductDependencies = (
+			);
+			productName = ShutterWidgets;
+			productReference = E73AAE88EF8BF4577939D2D6 /* ShutterWidgets.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		E92819776D1D900150F17949 /* ShutterAction */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = F692AEDB477C0CCBA7B92315 /* Build configuration list for PBXNativeTarget "ShutterAction" */;
+			buildPhases = (
+				A26B49697F3E690398527AAB /* Sources */,
+				F72F053D4455B87BA57FD8AA /* Frameworks */,
+				509E3C5AD660F43AEF16CAB4 /* Resources */,
+				4634629E2D4F3DD740BA98B5 /* Embed ExtensionKit Extensions */,
+				93E11FBD3486904D145A6A17 /* Embed Foundation Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				457DDA9B9E9ACEC58230F3F9 /* PBXTargetDependency */,
+				B9733D11AED9BB3E3B878573 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				1FBA5ABDACC3E06E44EE5D3C /* ShutterAction */,
+				BC4E9BE27FE79A75472CD249 /* Shared */,
+			);
+			name = ShutterAction;
+			packageProductDependencies = (
+			);
+			productName = ShutterAction;
+			productReference = AE9CFA4A4EFC4B631F19B9D1 /* ShutterAction.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		46F86FAA6BBF9AC94A7E4595 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1600;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					086C6BEF7A209A14E30A3AB3 = {
+						CreatedOnToolsVersion = 16.0;
+					};
+					D558D4FAB1D514D177D3BE69 = {
+						CreatedOnToolsVersion = 16.0;
+					};
+					E92819776D1D900150F17949 = {
+						CreatedOnToolsVersion = 16.0;
+					};
+				};
+			};
+			buildConfigurationList = 69928A538C279294B2B0A8FA /* Build configuration list for PBXProject "ShutterAction" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = 2B731CEFC6751AAE0EC69B98;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 86024CAD1E83101D97359D73 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				E92819776D1D900150F17949 /* ShutterAction */,
+				086C6BEF7A209A14E30A3AB3 /* ShutterCapture */,
+				D558D4FAB1D514D177D3BE69 /* ShutterWidgets */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		509E3C5AD660F43AEF16CAB4 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		D8C6B662B548C623B576B35C /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E61ED259159415D436C153FC /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		4807A07D9EFDCC76BB861B5E /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A26B49697F3E690398527AAB /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		C301B94D2E307DC685551BA0 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		457DDA9B9E9ACEC58230F3F9 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 086C6BEF7A209A14E30A3AB3 /* ShutterCapture */;
+			targetProxy = EB9B4F36F72A3F5255B71850 /* PBXContainerItemProxy */;
+		};
+		B9733D11AED9BB3E3B878573 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = D558D4FAB1D514D177D3BE69 /* ShutterWidgets */;
+			targetProxy = 85535A80B864C6CFC10BC33C /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		0A035DE11730015C6EC29E26 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = QCVTBBJZRJ;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = ShutterWidgets/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "Shutter Action";
+				INFOPLIST_KEY_NSCameraUsageDescription = "Shutter Action uses Camera Control to launch your chosen shortcut.";
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.scottcline.ShutterAction.Widgets;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		251E5BA6C367E3A76449DB24 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		27170D84D454184CC7438BF9 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = QCVTBBJZRJ;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = ShutterAction/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "Shutter Action";
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.productivity";
+				INFOPLIST_KEY_NSCameraUsageDescription = "Shutter Action uses Camera Control to launch your chosen shortcut.";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.scottcline.ShutterAction;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		3B8B9F4792BF48E571820A81 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = QCVTBBJZRJ;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = ShutterWidgets/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "Shutter Action";
+				INFOPLIST_KEY_NSCameraUsageDescription = "Shutter Action uses Camera Control to launch your chosen shortcut.";
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.scottcline.ShutterAction.Widgets;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		539959A1FF27A35221DC78AE /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = QCVTBBJZRJ;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = ShutterCapture/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "Shutter Action";
+				INFOPLIST_KEY_NSCameraUsageDescription = "Shutter Action uses Camera Control to launch your chosen shortcut.";
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.scottcline.ShutterAction.Capture;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		9F8D56B2CAA0D0F09B9AFB47 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		D34EE17287B7AE9BC2CC47E7 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = QCVTBBJZRJ;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = ShutterAction/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "Shutter Action";
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.productivity";
+				INFOPLIST_KEY_NSCameraUsageDescription = "Shutter Action uses Camera Control to launch your chosen shortcut.";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.scottcline.ShutterAction;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		D9A8F1A3C5ABEF257E42F70C /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = QCVTBBJZRJ;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = ShutterCapture/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "Shutter Action";
+				INFOPLIST_KEY_NSCameraUsageDescription = "Shutter Action uses Camera Control to launch your chosen shortcut.";
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.scottcline.ShutterAction.Capture;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		69928A538C279294B2B0A8FA /* Build configuration list for PBXProject "ShutterAction" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				9F8D56B2CAA0D0F09B9AFB47 /* Debug */,
+				251E5BA6C367E3A76449DB24 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		9FEE68B8371762F96C63FC0B /* Build configuration list for PBXNativeTarget "ShutterCapture" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				D9A8F1A3C5ABEF257E42F70C /* Debug */,
+				539959A1FF27A35221DC78AE /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		E09573B80BB7E23BE17D1191 /* Build configuration list for PBXNativeTarget "ShutterWidgets" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				3B8B9F4792BF48E571820A81 /* Debug */,
+				0A035DE11730015C6EC29E26 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		F692AEDB477C0CCBA7B92315 /* Build configuration list for PBXNativeTarget "ShutterAction" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				27170D84D454184CC7438BF9 /* Debug */,
+				D34EE17287B7AE9BC2CC47E7 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 46F86FAA6BBF9AC94A7E4595 /* Project object */;
+}
