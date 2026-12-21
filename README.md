@@ -6,8 +6,8 @@ A small iOS app that turns the iPhone **Camera Control** button into a launcher 
 
 ## How it works
 
-- **Camera Control press** (or tapping the app icon): Shutter Action opens and immediately runs the shortcut you picked, then quits so every press starts fresh.
-- **Phone locked**: the capture extension asks you to unlock, then hands off to the app, which runs the shortcut.
+- **Camera Control press**: Shutter Action opens and immediately runs your choice (a shortcut or an app link), then quits so every press starts fresh. Tapping the app icon does the same once setup is finished, unless *Run when I open the app* is off.
+- **Phone locked**: the capture extension asks you to unlock, then hands off to the app, which runs your choice.
 - **Choosing the shortcut**: long-press the app icon and tap *Choose Shortcut*, run the **Choose Camera Control Shortcut** action from the Shortcuts app, or ask Siri to "Change my Shutter Action shortcut".
 
 ## Targets
@@ -34,7 +34,7 @@ To build the sync shortcut yourself instead: *Get My Shortcuts → Combine Text 
 
 ## Opening apps directly (no Shortcuts stop)
 
-Instead of a shortcut, Camera Control can open a link straight into another app. That skips the Shortcuts app entirely. Pick one under **Open an app directly** on the setup screen, or paste your own link.
+Instead of a shortcut, Camera Control can open a link straight into another app. That skips the Shortcuts app entirely. Pick one under **Or open an app directly** on the settings screen (or in step 2 of Get Started), or paste your own link.
 
 | App | Option | Link | Status |
 | --- | --- | --- | --- |
