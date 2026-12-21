@@ -108,6 +108,12 @@ struct SetupView: View {
                         }
                     }
 
+                    Button {
+                        model.showLinkTester = true
+                    } label: {
+                        Label("Test the links", systemImage: "testtube.2")
+                    }
+
                     HStack {
                         TextField("Custom link, e.g. drafts://dictate", text: $linkText)
                             .textInputAutocapitalization(.never)
@@ -161,6 +167,9 @@ struct SetupView: View {
                 }
             }
             .navigationTitle("Shutter Action")
+            .navigationDestination(isPresented: $model.showLinkTester) {
+                LinkTesterView()
+            }
         }
     }
 
@@ -289,6 +298,129 @@ struct ShortcutPickerView: View {
                 }
             }
             .contentShape(Rectangle())
+        }
+    }
+}
+
+/// Try each app link one at a time and record what happened.
+/// After a link opens another app, coming back to Shutter Action asks how it went.
+struct LinkTesterView: View {
+    @EnvironmentObject private var model: AppModel
+    @State private var installed: [String: Bool] = [:]
+
+    private var askingVerdict: Binding<Bool> {
+        Binding(
+            get: { model.linkAwaitingVerdict != nil },
+            set: { if !$0 { model.linkAwaitingVerdict = nil } }
+        )
+    }
+
+    var body: some View {
+        List {
+            Section {
+                Text("Tap Try to open a link. Then come back to Shutter Action (swipe up and tap it, or use the app switcher) and say what happened. Nothing runs when you return from a test.")
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+            }
+
+            ForEach(LinkPresets.all) { preset in
+                Section {
+                    ForEach(preset.candidates, id: \.self) { link in
+                        LinkTestRow(link: link, appFound: installed[link] ?? false)
+                    }
+                } header: {
+                    Text(preset.title)
+                } footer: {
+                    Text(preset.confidence.rawValue)
+                }
+            }
+
+            if !model.linkResults.isEmpty {
+                Section {
+                    Button("Clear results", role: .destructive) {
+                        model.clearLinkResults()
+                    }
+                }
+            }
+        }
+        .navigationTitle("Test Links")
+        .navigationBarTitleDisplayMode(.inline)
+        .onAppear(perform: refreshInstalled)
+        .confirmationDialog(
+            "How did it go?",
+            isPresented: askingVerdict,
+            titleVisibility: .visible,
+            presenting: model.linkAwaitingVerdict
+        ) { link in
+            ForEach(AppModel.LinkResult.allCases, id: \.self) { result in
+                Button(result.title) { model.record(result, for: link) }
+            }
+            Button("Skip", role: .cancel) { model.linkAwaitingVerdict = nil }
+        } message: { link in
+            Text(link)
+        }
+    }
+
+    private func refreshInstalled() {
+        var found: [String: Bool] = [:]
+        for preset in LinkPresets.all {
+            for link in preset.candidates {
+                found[link] = model.appInstalled(for: link)
+            }
+        }
+        installed = found
+    }
+}
+
+struct LinkTestRow: View {
+    @EnvironmentObject private var model: AppModel
+    let link: String
+    let appFound: Bool
+
+    private var isInUse: Bool {
+        model.targetKind == .link
+            && model.selectedLinkID == AppModel.customLinkID
+            && model.customLink == link
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(link)
+                .font(.caption.monospaced())
+                .textSelection(.enabled)
+
+            HStack(spacing: 8) {
+                Label(appFound ? "App found" : "No app found",
+                      systemImage: appFound ? "app.badge.checkmark" : "app.dashed")
+                    .font(.caption)
+                    .foregroundStyle(appFound ? Color.green : Color.secondary)
+
+                if let result = model.linkResults[link] {
+                    Label(result.title, systemImage: result.symbol)
+                        .font(.caption)
+                        .foregroundStyle(color(for: result))
+                }
+
+                Spacer()
+
+                Button("Try") { model.testLink(link) }
+                    .buttonStyle(.bordered)
+                    .controlSize(.small)
+
+                Button(isInUse ? "In use" : "Use") { model.useCustomLink(link) }
+                    .buttonStyle(.borderedProminent)
+                    .controlSize(.small)
+                    .disabled(isInUse)
+            }
+        }
+        .padding(.vertical, 2)
+    }
+
+    private func color(for result: AppModel.LinkResult) -> Color {
+        switch result {
+        case .rightScreen: return .green
+        case .appOnly: return .orange
+        case .failed: return .red
         }
     }
 }

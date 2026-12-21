@@ -22,6 +22,27 @@ final class AppModel: ObservableObject {
         static let kind = "selectedKind"
         static let linkID = "selectedLinkID"
         static let customLink = "customLink"
+        static let pendingTest = "pendingLinkTest"
+        static let testResults = "linkTestResults"
+    }
+
+    /// How a tested link behaved, as reported by the user after trying it.
+    enum LinkResult: String, CaseIterable {
+        case rightScreen, appOnly, failed
+        var title: String {
+            switch self {
+            case .rightScreen: return "Right screen"
+            case .appOnly: return "App only"
+            case .failed: return "Didn't open"
+            }
+        }
+        var symbol: String {
+            switch self {
+            case .rightScreen: return "checkmark.circle.fill"
+            case .appOnly: return "exclamationmark.circle.fill"
+            case .failed: return "xmark.circle.fill"
+            }
+        }
     }
 
     /// What Camera Control does: run a named shortcut, or open a link straight into an app.
@@ -44,6 +65,15 @@ final class AppModel: ObservableObject {
     @Published var customLink: String {
         didSet { UserDefaults.standard.set(customLink, forKey: Keys.customLink) }
     }
+    /// Link results keyed by the exact link tried; kept between launches.
+    @Published var linkResults: [String: LinkResult] {
+        didSet {
+            UserDefaults.standard.set(linkResults.mapValues(\.rawValue), forKey: Keys.testResults)
+        }
+    }
+    /// The link the user just tried; set when they come back so the app asks how it went.
+    @Published var linkAwaitingVerdict: String?
+    @Published var showLinkTester = false
     @Published var showSetup = false
     @Published var statusMessage: String?
 
@@ -58,6 +88,37 @@ final class AppModel: ObservableObject {
         targetKind = TargetKind(rawValue: UserDefaults.standard.string(forKey: Keys.kind) ?? "") ?? .shortcut
         selectedLinkID = UserDefaults.standard.string(forKey: Keys.linkID) ?? ""
         customLink = UserDefaults.standard.string(forKey: Keys.customLink) ?? ""
+        let stored = UserDefaults.standard.dictionary(forKey: Keys.testResults) as? [String: String] ?? [:]
+        linkResults = stored.compactMapValues(LinkResult.init(rawValue:))
+    }
+
+    // MARK: Link testing
+
+    /// Whether some installed app claims this link's scheme (only for schemes listed in Info.plist).
+    func appInstalled(for link: String) -> Bool {
+        guard let url = URL(string: link) else { return false }
+        return UIApplication.shared.canOpenURL(url)
+    }
+
+    /// Opens one link on its own. The app remembers the test, so when the user comes
+    /// back it asks how it went instead of running the Camera Control action.
+    func testLink(_ link: String) {
+        guard let url = URL(string: link) else { return }
+        UserDefaults.standard.set(link, forKey: Keys.pendingTest)
+        UIApplication.shared.open(url) { [weak self] success in
+            guard let self, !success else { return }
+            UserDefaults.standard.removeObject(forKey: Keys.pendingTest)
+            self.linkResults[link] = .failed
+        }
+    }
+
+    func record(_ result: LinkResult, for link: String) {
+        linkResults[link] = result
+        linkAwaitingVerdict = nil
+    }
+
+    func clearLinkResults() {
+        linkResults = [:]
     }
 
     // MARK: Selection
@@ -125,6 +186,14 @@ final class AppModel: ObservableObject {
         case .active:
             guard !handledLaunch else { return }
             handledLaunch = true
+            // Coming back from a link test: ask how it went, don't run anything.
+            if let tested = UserDefaults.standard.string(forKey: Keys.pendingTest) {
+                UserDefaults.standard.removeObject(forKey: Keys.pendingTest)
+                linkAwaitingVerdict = tested
+                showSetup = true
+                showLinkTester = true
+                return
+            }
             switch launchIntent {
             case .setup: showSetup = true
             case .run: requestRun()

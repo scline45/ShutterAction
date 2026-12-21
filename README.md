@@ -45,6 +45,8 @@ Instead of a shortcut, Camera Control can open a link straight into another app.
 | Duet | Open | `claude-duet://`, `duet://`, `claudeduet://` | Best guess |
 | Duet | Voice mode | `claude-duet://voice`, `duet://voice`, `claudeduet://voice` | Best guess |
 
+**Testing links:** on the setup screen, tap **Test the links**. Each link shows whether a matching app is installed and has its own **Try** button. After a link opens another app, switch back to Shutter Action and mark it *Right screen*, *App only* or *Didn't open*. Returning from a test never runs your Camera Control action. **Use** makes that exact link the Camera Control action.
+
 iOS only reports whether some app accepted a link, not whether it understood the path. So a "best guess" voice link may just open the app's home screen. ChatGPT, Claude and Whisper Memos publish their voice/recording modes as **Shortcuts actions**, so for those, a shortcut is the reliable route.
 
 ## URL scheme
