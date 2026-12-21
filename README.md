@@ -21,11 +21,16 @@ A small iOS app that turns the iPhone **Camera Control** button into a launcher 
 
 ## Setup on your iPhone
 
-1. Build and run the `ShutterAction` scheme on your iPhone (iOS 18 or later, iPhone 16 or later for Camera Control).
-2. Open Shutter Action and tap **Allow Camera Access**. iOS greys the app out in Camera Control settings without it; the app never uses the camera. Then **Settings › Camera › Camera Control** → choose Shutter Action.
-3. **Add the sync shortcut** so the app can see your shortcuts: [Get Shutter Action Sync](https://www.icloud.com/shortcuts/cf2c3dae03044021accf83c0d4d8348e). Keep its name exactly *Shutter Action Sync*.
-   (To build it yourself instead: *Get My Shortcuts → Combine Text (New Lines) → Stop and Output*.)
-4. Open the app, tap *Sync list from Shortcuts*, and pick the shortcut Camera Control should run.
+Build and run the `ShutterAction` scheme on your iPhone (iOS 18 or later; Camera Control needs iPhone 16 or later). The first time it opens, a **Get Started** checklist walks you through, in order:
+
+1. **Allow camera access.** iOS greys apps out in Camera Control settings without it. Shutter Action never uses the camera.
+2. **Choose what the button does.** Either run a shortcut ([get the Shutter Action Sync shortcut](https://www.icloud.com/shortcuts/cf2c3dae03044021accf83c0d4d8348e), keep its name as is, tap *Sync my shortcuts*, then pick from the searchable list) or pick an app link.
+3. **Test it.**
+4. **Set Camera Control to Shutter Action** in *Settings › Camera › Camera Control*, then tap *I've done this*.
+
+Tap **Finish setup** and from then on a Camera Control press runs your choice. Until setup is finished, opening the app always shows the checklist instead of running anything. To run it again, go to *Options › Walk through setup again*. To get back to the settings screen anytime, long-press the app icon and tap *Choose Shortcut*.
+
+To build the sync shortcut yourself instead: *Get My Shortcuts → Combine Text (New Lines) → Stop and Output*, named exactly **Shutter Action Sync**.
 
 ## Opening apps directly (no Shortcuts stop)
 

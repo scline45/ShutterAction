@@ -31,184 +31,125 @@ struct SetupView: View {
     var body: some View {
         NavigationStack {
             List {
-                Section {
-                    HStack(spacing: 14) {
-                        Image("Logo")
-                            .resizable()
-                            .frame(width: 56, height: 56)
-                            .clipShape(RoundedRectangle(cornerRadius: 13, style: .continuous))
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text("Camera Control runs")
-                                .font(.subheadline)
-                                .foregroundStyle(.secondary)
-                            Text(model.selectionTitle)
-                                .font(.headline)
-                            if model.hasSelection {
-                                Text(model.targetKind == .link ? "Opens the app directly" : "Runs through Shortcuts")
-                                    .font(.caption)
-                                    .foregroundStyle(.secondary)
-                            }
-                        }
-                    }
-                    .padding(.vertical, 4)
-
-                    if model.hasSelection {
-                        Button {
-                            model.requestRun()
-                        } label: {
-                            Label("Test it now", systemImage: "play.fill")
-                        }
-                    }
-                }
-
-                Section {
-                    Toggle(isOn: $model.autoRunOnOpen) {
-                        Label("Run when I open the app", systemImage: "bolt.fill")
-                    }
-                } footer: {
-                    Text(model.autoRunOnOpen
-                         ? "Tapping the app icon runs your choice right away. Turn this off while testing so the app stays put."
-                         : "Testing mode: tapping the app icon opens this screen. Camera Control presses still run your choice.")
-                }
-
-                if model.cameraAccess != .authorized {
-                    Section {
-                        VStack(alignment: .leading, spacing: 8) {
-                            Label("Allow camera access", systemImage: "camera.fill")
-                                .font(.headline)
-                            Text("iOS greys out Shutter Action in Camera Control settings until it has camera access. The app never uses the camera.")
-                                .font(.callout)
-                                .foregroundStyle(.secondary)
-                            Button(model.cameraAccess == .notDetermined ? "Allow Camera Access" : "Open Settings to Allow") {
-                                model.requestCameraAccess()
-                            }
-                            .buttonStyle(.borderedProminent)
-                        }
-                        .padding(.vertical, 4)
-                    }
-                }
-
-                if let message = model.statusMessage {
-                    Section {
-                        Text(message).font(.callout)
-                    }
-                }
-
-                Section("Your shortcuts") {
-                    Button {
-                        model.syncShortcutList()
-                    } label: {
-                        Label("Sync list from Shortcuts", systemImage: "arrow.triangle.2.circlepath")
-                    }
-
-                    if model.knownShortcuts.isEmpty {
-                        Text("No shortcuts yet. Sync the list, or add one by name below.")
-                            .font(.callout)
-                            .foregroundStyle(.secondary)
-                    }
-
-                    if !model.knownShortcuts.isEmpty {
-                        NavigationLink {
-                            ShortcutPickerView()
-                        } label: {
-                            HStack {
-                                Label("Choose from \(model.knownShortcuts.count) shortcuts", systemImage: "magnifyingglass")
-                                Spacer()
-                                if model.targetKind == .shortcut && !model.selectedShortcut.isEmpty {
-                                    Text(model.selectedShortcut)
-                                        .foregroundStyle(.secondary)
-                                        .lineLimit(1)
-                                }
-                            }
-                        }
-                    }
-                }
-
-                Section {
-                    ForEach(LinkPresets.all) { preset in
-                        Button {
-                            model.selectPreset(preset)
-                        } label: {
-                            PresetRow(
-                                preset: preset,
-                                isSelected: model.targetKind == .link && model.selectedLinkID == preset.id
-                            )
-                        }
-                    }
-
-                    Button {
-                        model.showLinkTester = true
-                    } label: {
-                        Label("Test the links", systemImage: "testtube.2")
-                    }
-
-                    HStack {
-                        TextField("Custom link, e.g. drafts://dictate", text: $linkText)
-                            .textInputAutocapitalization(.never)
-                            .autocorrectionDisabled()
-                            .keyboardType(.URL)
-                            .onSubmit(useLink)
-                        Button("Use", action: useLink)
-                            .disabled(linkText.trimmingCharacters(in: .whitespaces).isEmpty)
-                    }
-                    if model.targetKind == .link && model.selectedLinkID == AppModel.customLinkID {
-                        Label(model.customLink, systemImage: "checkmark")
-                            .font(.caption)
-                            .foregroundStyle(.tint)
-                    }
-                } header: {
-                    Text("Open an app directly")
-                } footer: {
-                    VStack(alignment: .leading, spacing: 6) {
-                        Text("Skips the Shortcuts app. These links were tested on iPhone.")
-                        Text("No link exists for these — make a one-action shortcut instead, then pick it above:")
-                        ForEach(LinkPresets.shortcutOnly, id: \.mode) { item in
-                            Text("• \(item.mode): \(item.action)")
-                        }
-                    }
-                }
-
-                Section("Add by name") {
-                    HStack {
-                        TextField("Exact shortcut name", text: $newName)
-                            .textInputAutocapitalization(.never)
-                            .autocorrectionDisabled()
-                            .onSubmit(add)
-                        Button("Add", action: add).disabled(newName.trimmingCharacters(in: .whitespaces).isEmpty)
-                    }
-                }
-
-                Section("One-time setup") {
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text("1. Point Camera Control at this app").font(.subheadline.bold())
-                        Text("Allow camera access first (iOS greys the app out without it), then Settings › Camera › Camera Control › choose Shutter Action.")
-                            .font(.callout).foregroundStyle(.secondary)
-                        if model.cameraAccess == .authorized {
-                            Label("Camera access allowed", systemImage: "checkmark.circle.fill")
-                                .font(.caption)
-                                .foregroundStyle(.green)
-                        }
-                    }
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text("2. Add the sync shortcut").font(.subheadline.bold())
-                        Link(destination: AppModel.syncShortcutShareURL) {
-                            Label("Get “\(AppModel.syncShortcutName)”", systemImage: "square.and.arrow.down")
-                                .font(.callout.weight(.semibold))
-                        }
-                        Text("Tap Add Shortcut and keep its name exactly as it is, then tap Sync above. To build it yourself instead: Get My Shortcuts → Combine Text (New Lines) → Stop and Output.")
-                            .font(.callout).foregroundStyle(.secondary)
-                    }
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text("3. Come back here anytime").font(.subheadline.bold())
-                        Text("Long-press the Shutter Action icon and tap Choose Shortcut.")
-                            .font(.callout).foregroundStyle(.secondary)
-                    }
+                if model.onboardingComplete {
+                    mainScreen
+                } else {
+                    GettingStartedView()
                 }
             }
-            .navigationTitle("Shutter Action")
+            .navigationTitle(model.onboardingComplete ? "Shutter Action" : "Get Started")
             .navigationDestination(isPresented: $model.showLinkTester) {
                 LinkTesterView()
             }
+        }
+    }
+
+    // MARK: Everyday screen (after setup)
+
+    @ViewBuilder
+    private var mainScreen: some View {
+        Section {
+            HStack(spacing: 14) {
+                Image("Logo")
+                    .resizable()
+                    .frame(width: 56, height: 56)
+                    .clipShape(RoundedRectangle(cornerRadius: 13, style: .continuous))
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Camera Control runs")
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                    Text(model.selectionTitle)
+                        .font(.headline)
+                    if model.hasSelection {
+                        Text(model.targetKind == .link ? "Opens the app directly" : "Runs through Shortcuts")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+            }
+            .padding(.vertical, 4)
+
+            if model.hasSelection {
+                Button {
+                    model.testFromSetup()
+                } label: {
+                    Label("Test it now", systemImage: "play.fill")
+                }
+            }
+        }
+
+        if model.cameraAccess != .authorized {
+            CameraAccessCard()
+        }
+
+        if let message = model.statusMessage {
+            Section {
+                Text(message).font(.callout)
+            }
+        }
+
+        Section("Run a shortcut") {
+            ShortcutChoiceRows()
+            HStack {
+                TextField("Or type an exact shortcut name", text: $newName)
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+                    .onSubmit(add)
+                Button("Add", action: add).disabled(newName.trimmingCharacters(in: .whitespaces).isEmpty)
+            }
+        }
+
+        Section {
+            ForEach(LinkPresets.all) { preset in
+                Button {
+                    model.selectPreset(preset)
+                } label: {
+                    PresetRow(
+                        preset: preset,
+                        isSelected: model.targetKind == .link && model.selectedLinkID == preset.id
+                    )
+                }
+            }
+            HStack {
+                TextField("Custom link, e.g. drafts://dictate", text: $linkText)
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+                    .keyboardType(.URL)
+                    .onSubmit(useLink)
+                Button("Use", action: useLink)
+                    .disabled(linkText.trimmingCharacters(in: .whitespaces).isEmpty)
+            }
+            if model.targetKind == .link && model.selectedLinkID == AppModel.customLinkID {
+                Label(model.customLink, systemImage: "checkmark")
+                    .font(.caption)
+                    .foregroundStyle(.tint)
+            }
+        } header: {
+            Text("Or open an app directly")
+        } footer: {
+            ShortcutOnlyFooter()
+        }
+
+        Section {
+            Toggle(isOn: $model.autoRunOnOpen) {
+                Label("Run when I open the app", systemImage: "bolt.fill")
+            }
+            Button {
+                model.showLinkTester = true
+            } label: {
+                Label("Test the links", systemImage: "testtube.2")
+            }
+            Button {
+                model.restartOnboarding()
+            } label: {
+                Label("Walk through setup again", systemImage: "list.number")
+            }
+        } header: {
+            Text("Options")
+        } footer: {
+            Text(model.autoRunOnOpen
+                 ? "Tapping the app icon runs your choice right away. Turn this off while testing. To get back here anytime, long-press the app icon and tap Choose Shortcut."
+                 : "Testing mode: tapping the app icon opens this screen. Camera Control presses still run your choice.")
         }
     }
 
@@ -220,6 +161,256 @@ struct SetupView: View {
     private func add() {
         model.addShortcut(named: newName)
         newName = ""
+    }
+}
+
+// MARK: - First-run checklist
+
+/// Walks a new user through setup in the order that works:
+/// camera access → choose what to run → test it → point Camera Control at the app.
+struct GettingStartedView: View {
+    @EnvironmentObject private var model: AppModel
+
+    private var cameraDone: Bool { model.cameraAccess == .authorized }
+    private var choiceDone: Bool { model.hasSelection }
+    private var testDone: Bool { model.didTestOnce }
+    private var buttonDone: Bool { model.confirmedCameraControl }
+    private var allDone: Bool { cameraDone && choiceDone && testDone && buttonDone }
+
+    /// The first step not yet done; earlier steps show a check, later ones are dimmed.
+    private var current: Int {
+        if !cameraDone { return 1 }
+        if !choiceDone { return 2 }
+        if !testDone { return 3 }
+        if !buttonDone { return 4 }
+        return 5
+    }
+
+    var body: some View {
+        Section {
+            VStack(alignment: .leading, spacing: 6) {
+                Text("Turn the Camera Control button into a one-press launcher for any shortcut or app.")
+                    .font(.callout)
+                ProgressView(value: Double(min(current, 5) - 1), total: 4)
+                Text(allDone ? "All set" : "Step \(current) of 4")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            .padding(.vertical, 4)
+        }
+
+        if let message = model.statusMessage {
+            Section {
+                Text(message).font(.callout)
+            }
+        }
+
+        // 1. Camera access
+        StepSection(number: 1, title: "Allow camera access", done: cameraDone, current: current) {
+            Text("iOS only lets you pick apps with camera access for Camera Control. Shutter Action never uses the camera.")
+            if !cameraDone {
+                Button(model.cameraAccess == .notDetermined ? "Allow Camera Access" : "Open Settings to Allow") {
+                    model.requestCameraAccess()
+                }
+                .buttonStyle(.borderedProminent)
+            }
+        }
+
+        // 2. What to run
+        StepSection(number: 2, title: "Choose what the button does", done: choiceDone, current: current) {
+            if choiceDone {
+                Label(model.selectionTitle, systemImage: "checkmark")
+                    .foregroundStyle(.tint)
+            }
+            Text("Run a shortcut").font(.subheadline.bold())
+            ShortcutChoiceRows()
+            Text("Or open an app directly").font(.subheadline.bold())
+            NavigationLink {
+                LinkPresetPickerView()
+            } label: {
+                Label("Pick an app link (Drafts, ChatGPT, Claude…)", systemImage: "arrow.up.forward.app")
+            }
+        }
+
+        // 3. Test
+        StepSection(number: 3, title: "Test it", done: testDone, current: current) {
+            Text("Shutter Action will hand off to your choice. Come back here afterwards to finish setup.")
+            if choiceDone {
+                Button {
+                    model.testFromSetup()
+                } label: {
+                    Label("Test it now", systemImage: "play.fill")
+                }
+                .buttonStyle(.borderedProminent)
+            }
+        }
+
+        // 4. Camera Control setting
+        StepSection(number: 4, title: "Set Camera Control to Shutter Action", done: buttonDone, current: current) {
+            Text("Open the Settings app, go back to the main list, then Camera › Camera Control, and choose Shutter Action.")
+            if !buttonDone {
+                HStack {
+                    Button("Open Settings") { model.openAppSettings() }
+                        .buttonStyle(.bordered)
+                    Button("I’ve done this") { model.confirmedCameraControl = true }
+                        .buttonStyle(.borderedProminent)
+                        .disabled(!cameraDone)
+                }
+            }
+        }
+
+        Section {
+            Button {
+                model.finishOnboarding()
+            } label: {
+                Label("Finish setup", systemImage: "checkmark.seal.fill")
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.borderedProminent)
+            .disabled(!allDone)
+        } footer: {
+            Text(allDone
+                 ? "From now on, pressing Camera Control runs your choice. Long-press the app icon and tap Choose Shortcut to change it."
+                 : "Finish the steps above to turn on the button. You can also skip and set things up later.")
+        }
+
+        if !allDone {
+            Section {
+                Button("Skip for now") { model.finishOnboarding() }
+                    .foregroundStyle(.secondary)
+            }
+        }
+    }
+}
+
+/// One numbered step: done (check), current (highlighted), or upcoming (dimmed).
+struct StepSection<Content: View>: View {
+    let number: Int
+    let title: String
+    let done: Bool
+    let current: Int
+    @ViewBuilder let content: Content
+
+    private var isCurrent: Bool { number == current }
+    private var isUpcoming: Bool { number > current }
+
+    var body: some View {
+        Section {
+            HStack(spacing: 10) {
+                Image(systemName: done ? "checkmark.circle.fill" : "\(number).circle\(isCurrent ? ".fill" : "")")
+                    .font(.title2)
+                    .foregroundStyle(done ? Color.green : (isCurrent ? Color.accentColor : Color.secondary))
+                Text(title)
+                    .font(.headline)
+                    .foregroundStyle(isUpcoming ? .secondary : .primary)
+            }
+            .padding(.vertical, 2)
+
+            // Each piece of content is its own row, so taps on one button don't fire the others.
+            if !done || isCurrent {
+                Group { content }
+                    .font(.callout)
+                    .opacity(isUpcoming ? 0.5 : 1)
+            }
+        }
+    }
+}
+
+/// Sync + pick rows, shared by the checklist and the everyday screen.
+struct ShortcutChoiceRows: View {
+    @EnvironmentObject private var model: AppModel
+
+    var body: some View {
+        if model.knownShortcuts.isEmpty {
+            Link(destination: AppModel.syncShortcutShareURL) {
+                Label("Get the “\(AppModel.syncShortcutName)” shortcut", systemImage: "square.and.arrow.down")
+            }
+            Text("Tap Add Shortcut and keep its name as is, then come back and tap Sync. It lets Shutter Action see your shortcuts.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
+        Button {
+            model.syncShortcutList()
+        } label: {
+            Label(model.knownShortcuts.isEmpty ? "Sync my shortcuts" : "Sync again", systemImage: "arrow.triangle.2.circlepath")
+        }
+        if !model.knownShortcuts.isEmpty {
+            NavigationLink {
+                ShortcutPickerView()
+            } label: {
+                HStack {
+                    Label("Choose from \(model.knownShortcuts.count) shortcuts", systemImage: "magnifyingglass")
+                    Spacer()
+                    if model.targetKind == .shortcut && !model.selectedShortcut.isEmpty {
+                        Text(model.selectedShortcut)
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// Camera access prompt for the everyday screen.
+struct CameraAccessCard: View {
+    @EnvironmentObject private var model: AppModel
+
+    var body: some View {
+        Section {
+            VStack(alignment: .leading, spacing: 8) {
+                Label("Allow camera access", systemImage: "camera.fill")
+                    .font(.headline)
+                Text("iOS greys out Shutter Action in Camera Control settings until it has camera access. The app never uses the camera.")
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+                Button(model.cameraAccess == .notDetermined ? "Allow Camera Access" : "Open Settings to Allow") {
+                    model.requestCameraAccess()
+                }
+                .buttonStyle(.borderedProminent)
+            }
+            .padding(.vertical, 4)
+        }
+    }
+}
+
+struct ShortcutOnlyFooter: View {
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text("Skips the Shortcuts app. These links were tested on iPhone.")
+            Text("No link exists for these. Make a one-action shortcut instead, then pick it above:")
+            ForEach(LinkPresets.shortcutOnly, id: \.mode) { item in
+                Text("• \(item.mode): \(item.action)")
+            }
+        }
+    }
+}
+
+/// Full-screen list of app links, used from the first-run checklist.
+struct LinkPresetPickerView: View {
+    @EnvironmentObject private var model: AppModel
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        List {
+            Section {
+                ForEach(LinkPresets.all) { preset in
+                    Button {
+                        model.selectPreset(preset)
+                        dismiss()
+                    } label: {
+                        PresetRow(
+                            preset: preset,
+                            isSelected: model.targetKind == .link && model.selectedLinkID == preset.id
+                        )
+                    }
+                }
+            } footer: {
+                ShortcutOnlyFooter()
+            }
+        }
+        .navigationTitle("Open an App")
+        .navigationBarTitleDisplayMode(.inline)
     }
 }
 

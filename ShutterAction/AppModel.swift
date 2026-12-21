@@ -29,6 +29,9 @@ final class AppModel: ObservableObject {
         static let testResults = "linkTestResults.v2"
         static let oldTestResults = "linkTestResults"
         static let autoRun = "autoRunOnOpen"
+        static let onboarded = "onboardingComplete"
+        static let testedOnce = "testedOnce"
+        static let cameraControlSet = "cameraControlConfirmed"
     }
 
     /// How a tested link behaved, as reported by the user after trying it.
@@ -87,6 +90,17 @@ final class AppModel: ObservableObject {
     /// iOS greys Shutter Action out in Settings › Camera › Camera Control until it has
     /// camera access. The app never uses the camera; it only needs the permission.
     @Published var cameraAccess: AVAuthorizationStatus = AVCaptureDevice.authorizationStatus(for: .video)
+    /// First-run checklist state. Until setup is finished, opening the app always shows setup.
+    @Published var onboardingComplete: Bool {
+        didSet { UserDefaults.standard.set(onboardingComplete, forKey: Keys.onboarded) }
+    }
+    @Published var didTestOnce: Bool {
+        didSet { UserDefaults.standard.set(didTestOnce, forKey: Keys.testedOnce) }
+    }
+    /// iOS doesn't tell apps whether they're the Camera Control app, so the user confirms it.
+    @Published var confirmedCameraControl: Bool {
+        didSet { UserDefaults.standard.set(confirmedCameraControl, forKey: Keys.cameraControlSet) }
+    }
     @Published var showSetup = false
     @Published var statusMessage: String?
 
@@ -102,9 +116,38 @@ final class AppModel: ObservableObject {
         selectedLinkID = UserDefaults.standard.string(forKey: Keys.linkID) ?? ""
         customLink = UserDefaults.standard.string(forKey: Keys.customLink) ?? ""
         autoRunOnOpen = UserDefaults.standard.object(forKey: Keys.autoRun) as? Bool ?? true
+        onboardingComplete = UserDefaults.standard.bool(forKey: Keys.onboarded)
+        didTestOnce = UserDefaults.standard.bool(forKey: Keys.testedOnce)
+        confirmedCameraControl = UserDefaults.standard.bool(forKey: Keys.cameraControlSet)
         UserDefaults.standard.removeObject(forKey: Keys.oldTestResults)
         let stored = UserDefaults.standard.dictionary(forKey: Keys.testResults) as? [String: String] ?? [:]
         linkResults = stored.compactMapValues(LinkResult.init(rawValue:))
+    }
+
+    // MARK: First-run setup
+
+    /// "Test it now" from the setup screen.
+    func testFromSetup() {
+        didTestOnce = true
+        requestRun()
+    }
+
+    func openAppSettings() {
+        if let url = URL(string: UIApplication.openSettingsURLString) {
+            UIApplication.shared.open(url)
+        }
+    }
+
+    func finishOnboarding() {
+        onboardingComplete = true
+        autoRunOnOpen = true
+        statusMessage = nil
+    }
+
+    func restartOnboarding() {
+        onboardingComplete = false
+        didTestOnce = false
+        confirmedCameraControl = false
     }
 
     // MARK: Camera access
@@ -267,7 +310,7 @@ final class AppModel: ObservableObject {
             case .setup: showSetup = true
             case .run: requestRun()
             case .open:
-                if autoRunOnOpen { requestRun() } else { showSetup = true }
+                if onboardingComplete && autoRunOnOpen { requestRun() } else { showSetup = true }
             }
         case .background:
             // Quit whenever we leave (except while waiting for the sync callback),
