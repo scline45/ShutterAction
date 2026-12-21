@@ -15,7 +15,9 @@ final class AppModel: ObservableObject {
     /// iCloud share link for the sync shortcut, so it can be added in one tap.
     static let syncShortcutShareURL = URL(string: "https://www.icloud.com/shortcuts/cf2c3dae03044021accf83c0d4d8348e")!
 
-    private enum LaunchIntent { case run, setup }
+    /// `.open`: a plain launch (Home Screen tap, app switcher) — runs only if auto-run is on.
+    /// `.run`: an explicit request (Camera Control from the Lock Screen, shutteraction://run) — always runs.
+    private enum LaunchIntent { case open, run, setup }
     private enum Keys {
         static let selected = "selectedShortcut"
         static let known = "knownShortcuts"
@@ -24,6 +26,7 @@ final class AppModel: ObservableObject {
         static let customLink = "customLink"
         static let pendingTest = "pendingLinkTest"
         static let testResults = "linkTestResults"
+        static let autoRun = "autoRunOnOpen"
     }
 
     /// How a tested link behaved, as reported by the user after trying it.
@@ -74,10 +77,15 @@ final class AppModel: ObservableObject {
     /// The link the user just tried; set when they come back so the app asks how it went.
     @Published var linkAwaitingVerdict: String?
     @Published var showLinkTester = false
+    /// When off, opening the app shows setup instead of running the Camera Control action.
+    /// Handy while testing; Camera Control presses still run.
+    @Published var autoRunOnOpen: Bool {
+        didSet { UserDefaults.standard.set(autoRunOnOpen, forKey: Keys.autoRun) }
+    }
     @Published var showSetup = false
     @Published var statusMessage: String?
 
-    private var launchIntent: LaunchIntent = .run
+    private var launchIntent: LaunchIntent = .open
     private var handledLaunch = false
     private var awaitingCallback = false
     private var lastRun = Date.distantPast
@@ -88,6 +96,7 @@ final class AppModel: ObservableObject {
         targetKind = TargetKind(rawValue: UserDefaults.standard.string(forKey: Keys.kind) ?? "") ?? .shortcut
         selectedLinkID = UserDefaults.standard.string(forKey: Keys.linkID) ?? ""
         customLink = UserDefaults.standard.string(forKey: Keys.customLink) ?? ""
+        autoRunOnOpen = UserDefaults.standard.object(forKey: Keys.autoRun) as? Bool ?? true
         let stored = UserDefaults.standard.dictionary(forKey: Keys.testResults) as? [String: String] ?? [:]
         linkResults = stored.compactMapValues(LinkResult.init(rawValue:))
     }
@@ -197,6 +206,8 @@ final class AppModel: ObservableObject {
             switch launchIntent {
             case .setup: showSetup = true
             case .run: requestRun()
+            case .open:
+                if autoRunOnOpen { requestRun() } else { showSetup = true }
             }
         case .background:
             // Quit whenever we leave (except while waiting for the sync callback),

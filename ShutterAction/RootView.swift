@@ -60,6 +60,16 @@ struct SetupView: View {
                     }
                 }
 
+                Section {
+                    Toggle(isOn: $model.autoRunOnOpen) {
+                        Label("Run when I open the app", systemImage: "bolt.fill")
+                    }
+                } footer: {
+                    Text(model.autoRunOnOpen
+                         ? "Tapping the app icon runs your choice right away. Turn this off while testing so the app stays put."
+                         : "Testing mode: tapping the app icon opens this screen. Camera Control presses still run your choice.")
+                }
+
                 if let message = model.statusMessage {
                     Section {
                         Text(message).font(.callout)
