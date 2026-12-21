@@ -12,6 +12,8 @@ final class AppModel: ObservableObject {
 
     static let setupQuickActionType = "com.scottcline.ShutterAction.setup"
     static let syncShortcutName = "Shutter Action Sync"
+    /// iCloud share link for the sync shortcut, so it can be added in one tap.
+    static let syncShortcutShareURL = URL(string: "https://www.icloud.com/shortcuts/cf2c3dae03044021accf83c0d4d8348e")!
 
     private enum LaunchIntent { case run, setup }
     private enum Keys {
@@ -165,7 +167,7 @@ final class AppModel: ObservableObject {
             showSetup = true
         case "sync-error":
             awaitingCallback = false
-            statusMessage = "Couldn't run “\(Self.syncShortcutName)”. Create it in Shortcuts first (see below)."
+            statusMessage = "Couldn't run “\(Self.syncShortcutName)”. Add it first with the Get link under One-time setup below."
             showSetup = true
         default:
             break

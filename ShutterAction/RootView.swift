@@ -145,8 +145,12 @@ struct SetupView: View {
                             .font(.callout).foregroundStyle(.secondary)
                     }
                     VStack(alignment: .leading, spacing: 8) {
-                        Text("2. (Optional) Make the sync shortcut").font(.subheadline.bold())
-                        Text("In Shortcuts, create a shortcut named “\(AppModel.syncShortcutName)” with three actions: Get My Shortcuts → Combine Text (New Lines) → Stop and Output. Then tap Sync above.")
+                        Text("2. Add the sync shortcut").font(.subheadline.bold())
+                        Link(destination: AppModel.syncShortcutShareURL) {
+                            Label("Get “\(AppModel.syncShortcutName)”", systemImage: "square.and.arrow.down")
+                                .font(.callout.weight(.semibold))
+                        }
+                        Text("Tap Add Shortcut and keep its name exactly as it is, then tap Sync above. To build it yourself instead: Get My Shortcuts → Combine Text (New Lines) → Stop and Output.")
                             .font(.callout).foregroundStyle(.secondary)
                     }
                     VStack(alignment: .leading, spacing: 8) {
