@@ -24,14 +24,8 @@ struct RootView: View {
 
 struct SetupView: View {
     @EnvironmentObject private var model: AppModel
-    @State private var search = ""
     @State private var newName = ""
     @State private var linkText = ""
-
-    private var filtered: [String] {
-        guard !search.isEmpty else { return model.knownShortcuts }
-        return model.knownShortcuts.filter { $0.localizedCaseInsensitiveContains(search) }
-    }
 
     var body: some View {
         NavigationStack {
@@ -85,15 +79,17 @@ struct SetupView: View {
                             .foregroundStyle(.secondary)
                     }
 
-                    ForEach(filtered, id: \.self) { name in
-                        Button {
-                            model.selectShortcut(name)
+                    if !model.knownShortcuts.isEmpty {
+                        NavigationLink {
+                            ShortcutPickerView()
                         } label: {
                             HStack {
-                                Text(name).foregroundStyle(.primary)
+                                Label("Choose from \(model.knownShortcuts.count) shortcuts", systemImage: "magnifyingglass")
                                 Spacer()
-                                if model.targetKind == .shortcut && name == model.selectedShortcut {
-                                    Image(systemName: "checkmark").foregroundStyle(.tint)
+                                if model.targetKind == .shortcut && !model.selectedShortcut.isEmpty {
+                                    Text(model.selectedShortcut)
+                                        .foregroundStyle(.secondary)
+                                        .lineLimit(1)
                                 }
                             }
                         }
@@ -160,7 +156,6 @@ struct SetupView: View {
                     }
                 }
             }
-            .searchable(text: $search, prompt: "Search shortcuts")
             .navigationTitle("Shutter Action")
         }
     }
@@ -203,6 +198,93 @@ struct PresetRow: View {
             if isSelected {
                 Image(systemName: "checkmark").foregroundStyle(.tint)
             }
+        }
+    }
+}
+
+/// Full-screen, searchable A–Z list of the synced shortcuts.
+/// Tapping one makes it the Camera Control shortcut and goes back.
+struct ShortcutPickerView: View {
+    @EnvironmentObject private var model: AppModel
+    @Environment(\.dismiss) private var dismiss
+    @State private var query = ""
+
+    private var matches: [String] {
+        let trimmed = query.trimmingCharacters(in: .whitespaces)
+        guard !trimmed.isEmpty else { return model.knownShortcuts }
+        return model.knownShortcuts.filter { $0.localizedCaseInsensitiveContains(trimmed) }
+    }
+
+    /// Shortcuts grouped by first letter; anything not starting with a letter goes under "#".
+    private var sections: [(letter: String, names: [String])] {
+        let grouped = Dictionary(grouping: matches) { name -> String in
+            guard let first = name.first, first.isLetter else { return "#" }
+            return String(first).uppercased()
+        }
+        let letters = grouped.keys.sorted { a, b in
+            if a == "#" { return false }
+            if b == "#" { return true }
+            return a < b
+        }
+        return letters.map { letter in
+            let names = (grouped[letter] ?? []).sorted { lhs, rhs in
+                lhs.localizedCaseInsensitiveCompare(rhs) == .orderedAscending
+            }
+            return (letter: letter, names: names)
+        }
+    }
+
+    private var isCurrent: (String) -> Bool {
+        { model.targetKind == .shortcut && $0 == model.selectedShortcut }
+    }
+
+    var body: some View {
+        List {
+            if query.isEmpty, model.targetKind == .shortcut, !model.selectedShortcut.isEmpty {
+                Section("Current") {
+                    row(model.selectedShortcut)
+                }
+            }
+            ForEach(sections, id: \.letter) { section in
+                Section(section.letter) {
+                    ForEach(section.names, id: \.self) { name in
+                        row(name)
+                    }
+                }
+            }
+        }
+        .listStyle(.insetGrouped)
+        .navigationTitle("Choose a Shortcut")
+        .navigationBarTitleDisplayMode(.inline)
+        .searchable(
+            text: $query,
+            placement: .navigationBarDrawer(displayMode: .always),
+            prompt: "Search \(model.knownShortcuts.count) shortcuts"
+        )
+        .overlay {
+            if matches.isEmpty {
+                ContentUnavailableView.search(text: query)
+            }
+        }
+    }
+
+    private func row(_ name: String) -> some View {
+        Button {
+            model.selectShortcut(name)
+            dismiss()
+        } label: {
+            HStack {
+                Text(name)
+                    .foregroundStyle(.primary)
+                    .multilineTextAlignment(.leading)
+                Spacer()
+                if isCurrent(name) {
+                    Image(systemName: "checkmark")
+                        .fontWeight(.semibold)
+                        .foregroundStyle(.tint)
+                }
+            }
+            .contentShape(Rectangle())
         }
     }
 }
