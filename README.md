@@ -65,3 +65,7 @@ Instead of a shortcut, Camera Control can open a link straight into another app.
 ## Building it yourself
 
 Change the Team and the bundle identifiers (`com.scottcline.ShutterAction…`) under *Signing & Capabilities* to your own before building.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
