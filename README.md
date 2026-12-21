@@ -31,23 +31,24 @@ A small iOS app that turns the iPhone **Camera Control** button into a launcher 
 
 Instead of a shortcut, Camera Control can open a link straight into another app. That skips the Shortcuts app entirely. Pick one under **Open an app directly** on the setup screen, or paste your own link.
 
-| App | Option | Link(s) tried, in order | Status |
+| App | Option | Link | Status |
 | --- | --- | --- | --- |
-| Claude | Open | `claude://` | Documented |
-| Claude | New Code session | `claude://code/new` | Documented (needs Claude Code) |
-| Claude | Voice mode | `claude://voice`, `claude://claude.ai/new?voice=true` | Best guess |
-| ChatGPT | Open | `chatgpt://` | Documented scheme |
-| ChatGPT | Voice mode | `chatgpt://voice`, `chatgpt://chatgpt.com/?voice=true` | Best guess |
-| Whisper Memos | Open | `whispermemos://`, `whisper-memos://`, `whispermemo://` | Best guess |
-| Whisper Memos | Start recording | `whispermemos://record`, `whispermemos://start-recording`, `whisper-memos://record` | Best guess |
-| Drafts | New draft | `drafts://x-callback-url/create?text=&allowEmpty=true` | Documented |
-| Drafts | Dictate | `drafts://x-callback-url/dictate` | Documented |
-| Duet | Open | `claude-duet://`, `duet://`, `claudeduet://` | Best guess |
-| Duet | Voice mode | `claude-duet://voice`, `duet://voice`, `claudeduet://voice` | Best guess |
+| Claude | Open | `claude://` | Tested |
+| Claude | New Code session | `claude://code/new` | Tested (needs Claude Code) |
+| ChatGPT | Open | `chatgpt://` | Tested |
+| Drafts | New draft | `drafts://x-callback-url/create?text=&allowEmpty=true` | Tested |
+| Drafts | Dictate | `drafts://x-callback-url/dictate` | Tested |
+
+**No link exists for these**, so use a one-action shortcut with the app's own Shortcuts action instead:
+
+| Mode | What was tried (Dec 2026) | Use instead |
+| --- | --- | --- |
+| ChatGPT voice | `chatgpt://voice`, `chatgpt://chatgpt.com/?voice=true`: open the app's home screen only | ChatGPT › *Voice Mode* action |
+| Claude voice | `claude://voice`, `claude://claude.ai/new?voice=true`: "link not found" | Claude's voice action, if offered |
+| Whisper Memos | `whispermemos://`, `whisper-memos://`, `whispermemo://`: no app accepts them | Whisper Memos › *Start recording* action |
+| Duet | `claude-duet://`, `duet://`, `claudeduet://`: no app accepts them | Duet's voice action, if offered |
 
 **Testing links:** on the setup screen, tap **Test the links**. Each link shows whether a matching app is installed and has its own **Try** button. After a link opens another app, switch back to Shutter Action and mark it *Right screen*, *App only* or *Didn't open*. Returning from a test never runs your Camera Control action. **Use** makes that exact link the Camera Control action.
-
-iOS only reports whether some app accepted a link, not whether it understood the path. So a "best guess" voice link may just open the app's home screen. ChatGPT, Claude and Whisper Memos publish their voice/recording modes as **Shortcuts actions**, so for those, a shortcut is the reliable route.
 
 ## URL scheme
 

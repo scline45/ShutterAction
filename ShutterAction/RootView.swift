@@ -141,7 +141,13 @@ struct SetupView: View {
                 } header: {
                     Text("Open an app directly")
                 } footer: {
-                    Text("Skips the Shortcuts app. \"Best guess\" links aren't published by the app maker. Tap one, then Test it now: if the app opens but not to the right screen, use a shortcut instead.")
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text("Skips the Shortcuts app. These links were tested on iPhone.")
+                        Text("No link exists for these — make a one-action shortcut instead, then pick it above:")
+                        ForEach(LinkPresets.shortcutOnly, id: \.mode) { item in
+                            Text("• \(item.mode): \(item.action)")
+                        }
+                    }
                 }
 
                 Section("Add by name") {
@@ -199,7 +205,7 @@ struct PresetRow: View {
     let preset: LinkPreset
     let isSelected: Bool
 
-    private var badgeColor: Color { preset.confidence == .documented ? .green : .orange }
+    private var badgeColor: Color { preset.confidence == .guess ? .orange : .green }
 
     var body: some View {
         HStack(alignment: .top) {

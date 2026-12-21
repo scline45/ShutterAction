@@ -18,13 +18,7 @@
 		<string>shortcuts</string>
 		<string>claude</string>
 		<string>chatgpt</string>
-		<string>whispermemos</string>
-		<string>whisper-memos</string>
-		<string>whispermemo</string>
 		<string>drafts</string>
-		<string>claude-duet</string>
-		<string>duet</string>
-		<string>claudeduet</string>
 	</array>
 	<key>UIApplicationShortcutItems</key>
 	<array>

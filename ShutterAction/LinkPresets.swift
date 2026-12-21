@@ -4,9 +4,13 @@ import Foundation
 ///
 /// `candidates` are tried in order; the first one iOS can hand to an installed
 /// app wins. iOS only reports whether *some* app took the link, not whether it
-/// understood the path, so a guessed path may still just open the app's home screen.
+/// understood the path.
 struct LinkPreset: Identifiable, Hashable {
-    enum Confidence: String { case documented = "Documented", guess = "Best guess" }
+    enum Confidence: String {
+        case tested = "Tested"
+        case documented = "Documented"
+        case guess = "Best guess"
+    }
 
     let id: String
     let app: String
@@ -19,63 +23,42 @@ struct LinkPreset: Identifiable, Hashable {
 }
 
 enum LinkPresets {
+    /// Only links confirmed on a real iPhone (Dec 2026).
+    ///
+    /// Tried and dropped: claude://voice and claude://claude.ai/new?voice=true
+    /// ("link not found"), chatgpt://voice and chatgpt://chatgpt.com/?voice=true
+    /// (open ChatGPT's home screen only), and every whispermemos / whisper-memos /
+    /// whispermemo / claude-duet / duet / claudeduet scheme (no app accepts them).
+    /// Those apps' voice and recording modes are Shortcuts actions; see `shortcutOnly`.
     static let all: [LinkPreset] = [
-        // Claude — claude:// is documented (support.claude.com/en/articles/14898120).
-        // The documented routes are Code routes; there is no documented voice route.
         LinkPreset(id: "claude.open", app: "Claude", label: "Open",
                    candidates: ["claude://"],
-                   confidence: .documented,
+                   confidence: .tested,
                    note: "Opens the Claude app."),
         LinkPreset(id: "claude.code.new", app: "Claude", label: "New Code session",
                    candidates: ["claude://code/new"],
-                   confidence: .documented,
+                   confidence: .tested,
                    note: "Opens a new Claude Code session. Needs Claude Code on your account."),
-        LinkPreset(id: "claude.voice", app: "Claude", label: "Voice mode",
-                   candidates: ["claude://voice", "claude://claude.ai/new?voice=true"],
-                   confidence: .guess,
-                   note: "No published voice link. If this only opens the app, use a shortcut with Claude's voice action instead."),
-
-        // ChatGPT — chatgpt:// is the app's scheme. OpenAI only exposes voice mode
-        // as a Shortcuts action ("Voice Mode" / "Start voice conversation").
         LinkPreset(id: "chatgpt.open", app: "ChatGPT", label: "Open",
                    candidates: ["chatgpt://"],
-                   confidence: .documented,
+                   confidence: .tested,
                    note: "Opens the ChatGPT app."),
-        LinkPreset(id: "chatgpt.voice", app: "ChatGPT", label: "Voice mode",
-                   candidates: ["chatgpt://voice", "chatgpt://chatgpt.com/?voice=true"],
-                   confidence: .guess,
-                   note: "OpenAI only publishes voice mode as a Shortcuts action. If this only opens the app, pick a shortcut that uses ChatGPT's Voice Mode action."),
-
-        // Whisper Memos — no published URL scheme; recording is offered through
-        // its Shortcuts action, widgets, Control Center and the icon quick action.
-        LinkPreset(id: "whispermemos.open", app: "Whisper Memos", label: "Open",
-                   candidates: ["whispermemos://", "whisper-memos://", "whispermemo://"],
-                   confidence: .guess,
-                   note: "No published link scheme."),
-        LinkPreset(id: "whispermemos.record", app: "Whisper Memos", label: "Start recording",
-                   candidates: ["whispermemos://record", "whispermemos://start-recording", "whisper-memos://record"],
-                   confidence: .guess,
-                   note: "Whisper Memos documents recording only through its Start Recording Shortcuts action. Use that via a shortcut if this doesn't record."),
-
-        // Drafts — fully documented (docs.getdrafts.com/docs/automation/urlschemes).
         LinkPreset(id: "drafts.open", app: "Drafts", label: "New draft",
                    candidates: ["drafts://x-callback-url/create?text=&allowEmpty=true", "drafts://"],
-                   confidence: .documented,
+                   confidence: .tested,
                    note: "Opens Drafts on a new, empty draft."),
         LinkPreset(id: "drafts.dictate", app: "Drafts", label: "Dictate",
                    candidates: ["drafts://x-callback-url/dictate"],
-                   confidence: .documented,
+                   confidence: .tested,
                    note: "Opens Drafts' dictation screen; the text is saved as a new draft."),
+    ]
 
-        // Claude Duet — nothing published. These follow the usual naming patterns.
-        LinkPreset(id: "duet.open", app: "Duet", label: "Open",
-                   candidates: ["claude-duet://", "duet://", "claudeduet://"],
-                   confidence: .guess,
-                   note: "No published link scheme; tries the likely names."),
-        LinkPreset(id: "duet.voice", app: "Duet", label: "Voice mode",
-                   candidates: ["claude-duet://voice", "duet://voice", "claudeduet://voice"],
-                   confidence: .guess,
-                   note: "No published voice link. If this only opens Duet, use a shortcut with Duet's voice action."),
+    /// Modes with no working link: use a shortcut built from the app's own action.
+    static let shortcutOnly: [(mode: String, action: String)] = [
+        ("ChatGPT voice mode", "ChatGPT › Voice Mode (or Start voice conversation)"),
+        ("Whisper Memos recording", "Whisper Memos › Start recording"),
+        ("Claude voice mode", "Claude › its voice action, if it offers one"),
+        ("Duet voice mode", "Duet › its voice action, if it offers one"),
     ]
 
     static func preset(id: String) -> LinkPreset? { all.first { $0.id == id } }
