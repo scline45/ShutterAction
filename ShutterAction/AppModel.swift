@@ -3,7 +3,8 @@ import UIKit
 import LockedCameraCapture
 
 /// Decides what happens when the app opens:
-/// - Camera Control press, Home Screen tap, or unlock from the Lock Screen → run the chosen shortcut.
+/// - Camera Control press, Home Screen tap, or unlock from the Lock Screen → run the chosen shortcut,
+///   or open the chosen app link directly (no stop in Shortcuts).
 /// - Long-press icon → "Choose Shortcut", or no shortcut chosen yet → show setup.
 /// After handing off to Shortcuts the app quits, so every button press is a fresh launch.
 final class AppModel: ObservableObject {
@@ -16,13 +17,30 @@ final class AppModel: ObservableObject {
     private enum Keys {
         static let selected = "selectedShortcut"
         static let known = "knownShortcuts"
+        static let kind = "selectedKind"
+        static let linkID = "selectedLinkID"
+        static let customLink = "customLink"
     }
+
+    /// What Camera Control does: run a named shortcut, or open a link straight into an app.
+    enum TargetKind: String { case shortcut, link }
+    static let customLinkID = "custom"
 
     @Published var selectedShortcut: String {
         didSet { UserDefaults.standard.set(selectedShortcut, forKey: Keys.selected) }
     }
     @Published var knownShortcuts: [String] {
         didSet { UserDefaults.standard.set(knownShortcuts, forKey: Keys.known) }
+    }
+    @Published var targetKind: TargetKind {
+        didSet { UserDefaults.standard.set(targetKind.rawValue, forKey: Keys.kind) }
+    }
+    /// A `LinkPresets` id, or `customLinkID` for `customLink`.
+    @Published var selectedLinkID: String {
+        didSet { UserDefaults.standard.set(selectedLinkID, forKey: Keys.linkID) }
+    }
+    @Published var customLink: String {
+        didSet { UserDefaults.standard.set(customLink, forKey: Keys.customLink) }
     }
     @Published var showSetup = false
     @Published var statusMessage: String?
@@ -35,6 +53,57 @@ final class AppModel: ObservableObject {
     private init() {
         selectedShortcut = UserDefaults.standard.string(forKey: Keys.selected) ?? ""
         knownShortcuts = UserDefaults.standard.stringArray(forKey: Keys.known) ?? []
+        targetKind = TargetKind(rawValue: UserDefaults.standard.string(forKey: Keys.kind) ?? "") ?? .shortcut
+        selectedLinkID = UserDefaults.standard.string(forKey: Keys.linkID) ?? ""
+        customLink = UserDefaults.standard.string(forKey: Keys.customLink) ?? ""
+    }
+
+    // MARK: Selection
+
+    /// What the setup screen shows under "Camera Control runs".
+    var selectionTitle: String {
+        switch targetKind {
+        case .shortcut:
+            return selectedShortcut.isEmpty ? "Nothing yet" : selectedShortcut
+        case .link:
+            if selectedLinkID == Self.customLinkID { return customLink.isEmpty ? "Nothing yet" : customLink }
+            return LinkPresets.preset(id: selectedLinkID)?.title ?? "Nothing yet"
+        }
+    }
+
+    var hasSelection: Bool { selectionTitle != "Nothing yet" }
+
+    func selectShortcut(_ name: String) {
+        selectedShortcut = name
+        targetKind = .shortcut
+        statusMessage = nil
+    }
+
+    func selectPreset(_ preset: LinkPreset) {
+        selectedLinkID = preset.id
+        targetKind = .link
+        statusMessage = nil
+    }
+
+    func useCustomLink(_ raw: String) {
+        let link = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !link.isEmpty else { return }
+        guard let url = URL(string: link), url.scheme != nil else {
+            statusMessage = "That doesn't look like a link. It should start with something like drafts:// or https://."
+            return
+        }
+        customLink = link
+        selectedLinkID = Self.customLinkID
+        targetKind = .link
+        statusMessage = nil
+    }
+
+    private var currentLinkCandidates: (label: String, urls: [URL]) {
+        if selectedLinkID == Self.customLinkID {
+            return (customLink, [URL(string: customLink)].compactMap { $0 })
+        }
+        guard let preset = LinkPresets.preset(id: selectedLinkID) else { return ("", []) }
+        return (preset.title, preset.candidates.compactMap { URL(string: $0) })
     }
 
     // MARK: Launch handling
@@ -106,9 +175,13 @@ final class AppModel: ObservableObject {
     // MARK: Actions
 
     func requestRun() {
+        if targetKind == .link {
+            runLink()
+            return
+        }
         let name = selectedShortcut.trimmingCharacters(in: .whitespaces)
         guard !name.isEmpty else {
-            statusMessage = "Pick a shortcut for Camera Control to run."
+            statusMessage = "Pick a shortcut or an app link for Camera Control to run."
             showSetup = true
             return
         }
@@ -126,6 +199,31 @@ final class AppModel: ObservableObject {
                 self?.statusMessage = "Couldn't open Shortcuts."
                 self?.showSetup = true
             }
+        }
+    }
+
+    /// Opens the chosen link directly in its app, with no stop in Shortcuts.
+    /// Tries each candidate link in order until an installed app accepts one.
+    private func runLink() {
+        let (label, urls) = currentLinkCandidates
+        guard !urls.isEmpty else {
+            statusMessage = "Pick a shortcut or an app link for Camera Control to run."
+            showSetup = true
+            return
+        }
+        guard Date().timeIntervalSince(lastRun) > 2 else { return }
+        lastRun = Date()
+        openFirst(urls[...], label: label)
+    }
+
+    private func openFirst(_ remaining: ArraySlice<URL>, label: String) {
+        guard let url = remaining.first else {
+            statusMessage = "Couldn't open \(label). The app may not be installed, or it doesn't accept this link. Try a shortcut instead."
+            showSetup = true
+            return
+        }
+        UIApplication.shared.open(url) { [weak self] success in
+            if !success { self?.openFirst(remaining.dropFirst(), label: label) }
         }
     }
 
@@ -157,6 +255,6 @@ final class AppModel: ObservableObject {
             knownShortcuts.append(name)
             knownShortcuts.sort { $0.localizedCaseInsensitiveCompare($1) == .orderedAscending }
         }
-        selectedShortcut = name
+        selectShortcut(name)
     }
 }

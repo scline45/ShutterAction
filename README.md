@@ -2,7 +2,7 @@
 
 <img src="ShutterAction/Assets.xcassets/Logo.imageset/Logo.png" width="96" alt="Shutter Action logo">
 
-A small iOS app that turns the iPhone **Camera Control** button into a launcher for any shortcut. Press the button and your chosen shortcut runs right away.
+A small iOS app that turns the iPhone **Camera Control** button into a launcher for any shortcut, or a direct link into another app. Press the button and your choice runs right away.
 
 ## How it works
 
@@ -26,6 +26,26 @@ A small iOS app that turns the iPhone **Camera Control** button into a launcher 
 3. **Add the sync shortcut** so the app can see your shortcuts: [Get Shutter Action Sync](https://www.icloud.com/shortcuts/cf2c3dae03044021accf83c0d4d8348e). Keep its name exactly *Shutter Action Sync*.
    (To build it yourself instead: *Get My Shortcuts → Combine Text (New Lines) → Stop and Output*.)
 4. Open the app, tap *Sync list from Shortcuts*, and pick the shortcut Camera Control should run.
+
+## Opening apps directly (no Shortcuts stop)
+
+Instead of a shortcut, Camera Control can open a link straight into another app. That skips the Shortcuts app entirely. Pick one under **Open an app directly** on the setup screen, or paste your own link.
+
+| App | Option | Link(s) tried, in order | Status |
+| --- | --- | --- | --- |
+| Claude | Open | `claude://` | Documented |
+| Claude | New Code session | `claude://code/new` | Documented (needs Claude Code) |
+| Claude | Voice mode | `claude://voice`, `claude://claude.ai/new?voice=true` | Best guess |
+| ChatGPT | Open | `chatgpt://` | Documented scheme |
+| ChatGPT | Voice mode | `chatgpt://voice`, `chatgpt://chatgpt.com/?voice=true` | Best guess |
+| Whisper Memos | Open | `whispermemos://`, `whisper-memos://`, `whispermemo://` | Best guess |
+| Whisper Memos | Start recording | `whispermemos://record`, `whispermemos://start-recording`, `whisper-memos://record` | Best guess |
+| Drafts | New draft | `drafts://x-callback-url/create?text=&allowEmpty=true` | Documented |
+| Drafts | Dictate | `drafts://x-callback-url/dictate` | Documented |
+| Duet | Open | `claude-duet://`, `duet://`, `claudeduet://` | Best guess |
+| Duet | Voice mode | `claude-duet://voice`, `duet://voice`, `claudeduet://voice` | Best guess |
+
+iOS only reports whether some app accepted a link, not whether it understood the path. So a "best guess" voice link may just open the app's home screen. ChatGPT, Claude and Whisper Memos publish their voice/recording modes as **Shortcuts actions**, so for those, a shortcut is the reliable route.
 
 ## URL scheme
 
