@@ -71,6 +71,23 @@ struct SetupView: View {
                          : "Testing mode: tapping the app icon opens this screen. Camera Control presses still run your choice.")
                 }
 
+                if model.cameraAccess != .authorized {
+                    Section {
+                        VStack(alignment: .leading, spacing: 8) {
+                            Label("Allow camera access", systemImage: "camera.fill")
+                                .font(.headline)
+                            Text("iOS greys out Shutter Action in Camera Control settings until it has camera access. The app never uses the camera.")
+                                .font(.callout)
+                                .foregroundStyle(.secondary)
+                            Button(model.cameraAccess == .notDetermined ? "Allow Camera Access" : "Open Settings to Allow") {
+                                model.requestCameraAccess()
+                            }
+                            .buttonStyle(.borderedProminent)
+                        }
+                        .padding(.vertical, 4)
+                    }
+                }
+
                 if let message = model.statusMessage {
                     Section {
                         Text(message).font(.callout)
@@ -164,8 +181,13 @@ struct SetupView: View {
                 Section("One-time setup") {
                     VStack(alignment: .leading, spacing: 8) {
                         Text("1. Point Camera Control at this app").font(.subheadline.bold())
-                        Text("Settings › Camera › Camera Control › choose Shutter Action.")
+                        Text("Allow camera access first (iOS greys the app out without it), then Settings › Camera › Camera Control › choose Shutter Action.")
                             .font(.callout).foregroundStyle(.secondary)
+                        if model.cameraAccess == .authorized {
+                            Label("Camera access allowed", systemImage: "checkmark.circle.fill")
+                                .font(.caption)
+                                .foregroundStyle(.green)
+                        }
                     }
                     VStack(alignment: .leading, spacing: 8) {
                         Text("2. Add the sync shortcut").font(.subheadline.bold())

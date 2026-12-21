@@ -1,6 +1,7 @@
 import SwiftUI
 import UIKit
 import LockedCameraCapture
+import AVFoundation
 
 /// Decides what happens when the app opens:
 /// - Camera Control press, Home Screen tap, or unlock from the Lock Screen → run the chosen shortcut,
@@ -83,6 +84,9 @@ final class AppModel: ObservableObject {
     @Published var autoRunOnOpen: Bool {
         didSet { UserDefaults.standard.set(autoRunOnOpen, forKey: Keys.autoRun) }
     }
+    /// iOS greys Shutter Action out in Settings › Camera › Camera Control until it has
+    /// camera access. The app never uses the camera; it only needs the permission.
+    @Published var cameraAccess: AVAuthorizationStatus = AVCaptureDevice.authorizationStatus(for: .video)
     @Published var showSetup = false
     @Published var statusMessage: String?
 
@@ -101,6 +105,28 @@ final class AppModel: ObservableObject {
         UserDefaults.standard.removeObject(forKey: Keys.oldTestResults)
         let stored = UserDefaults.standard.dictionary(forKey: Keys.testResults) as? [String: String] ?? [:]
         linkResults = stored.compactMapValues(LinkResult.init(rawValue:))
+    }
+
+    // MARK: Camera access
+
+    func refreshCameraAccess() {
+        cameraAccess = AVCaptureDevice.authorizationStatus(for: .video)
+    }
+
+    /// Asks once; if the user said no before, iOS won't ask again, so open Settings instead.
+    func requestCameraAccess() {
+        switch AVCaptureDevice.authorizationStatus(for: .video) {
+        case .notDetermined:
+            AVCaptureDevice.requestAccess(for: .video) { [weak self] _ in
+                DispatchQueue.main.async { self?.refreshCameraAccess() }
+            }
+        case .denied, .restricted:
+            if let url = URL(string: UIApplication.openSettingsURLString) {
+                UIApplication.shared.open(url)
+            }
+        default:
+            refreshCameraAccess()
+        }
     }
 
     // MARK: Link testing
@@ -226,6 +252,7 @@ final class AppModel: ObservableObject {
     func scenePhaseChanged(_ phase: ScenePhase) {
         switch phase {
         case .active:
+            refreshCameraAccess()
             guard !handledLaunch else { return }
             handledLaunch = true
             // Coming back from a link test: ask how it went, don't run anything.
