@@ -25,7 +25,8 @@ final class AppModel: ObservableObject {
         static let linkID = "selectedLinkID"
         static let customLink = "customLink"
         static let pendingTest = "pendingLinkTest"
-        static let testResults = "linkTestResults"
+        static let testResults = "linkTestResults.v2"
+        static let oldTestResults = "linkTestResults"
         static let autoRun = "autoRunOnOpen"
     }
 
@@ -97,6 +98,7 @@ final class AppModel: ObservableObject {
         selectedLinkID = UserDefaults.standard.string(forKey: Keys.linkID) ?? ""
         customLink = UserDefaults.standard.string(forKey: Keys.customLink) ?? ""
         autoRunOnOpen = UserDefaults.standard.object(forKey: Keys.autoRun) as? Bool ?? true
+        UserDefaults.standard.removeObject(forKey: Keys.oldTestResults)
         let stored = UserDefaults.standard.dictionary(forKey: Keys.testResults) as? [String: String] ?? [:]
         linkResults = stored.compactMapValues(LinkResult.init(rawValue:))
     }
@@ -128,6 +130,37 @@ final class AppModel: ObservableObject {
 
     func clearLinkResults() {
         linkResults = [:]
+    }
+
+    /// Plain-text summary of the link tests, for pasting into a chat or note.
+    func linkTestReport() -> String {
+        let device = UIDevice.current
+        let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "?"
+        let build = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "?"
+        let stamp = Date().formatted(date: .abbreviated, time: .shortened)
+
+        var lines = [
+            "Shutter Action link test results",
+            "\(stamp) · \(device.systemName) \(device.systemVersion) · app \(version) (\(build))",
+            "Camera Control: \(selectionTitle) [\(targetKind == .link ? "link" : "shortcut")]",
+            "",
+        ]
+        var reported = Set<String>()
+        for preset in LinkPresets.all {
+            lines.append("\(preset.title) (\(preset.confidence.rawValue))")
+            for link in preset.candidates {
+                reported.insert(link)
+                lines.append("  \(link) | \(appInstalled(for: link) ? "app found" : "no app") | \(linkResults[link]?.title ?? "not tried")")
+            }
+        }
+        let others = linkResults.keys.filter { !reported.contains($0) }.sorted()
+        if !others.isEmpty {
+            lines.append("Other links")
+            for link in others {
+                lines.append("  \(link) | \(appInstalled(for: link) ? "app found" : "no app") | \(linkResults[link]!.title)")
+            }
+        }
+        return lines.joined(separator: "\n")
     }
 
     // MARK: Selection

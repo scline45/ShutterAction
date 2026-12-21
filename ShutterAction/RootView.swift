@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 struct RootView: View {
     @EnvironmentObject private var model: AppModel
@@ -323,6 +324,7 @@ struct ShortcutPickerView: View {
 struct LinkTesterView: View {
     @EnvironmentObject private var model: AppModel
     @State private var installed: [String: Bool] = [:]
+    @State private var copied = false
 
     private var askingVerdict: Binding<Bool> {
         Binding(
@@ -337,6 +339,18 @@ struct LinkTesterView: View {
                 Text("Tap Try to open a link. Then come back to Shutter Action (swipe up and tap it, or use the app switcher) and say what happened. Nothing runs when you return from a test.")
                     .font(.callout)
                     .foregroundStyle(.secondary)
+
+                Button {
+                    UIPasteboard.general.string = model.linkTestReport()
+                    copied = true
+                } label: {
+                    Label(copied ? "Copied — paste it into your chat" : "Copy results",
+                          systemImage: copied ? "checkmark" : "doc.on.doc")
+                }
+
+                ShareLink(item: model.linkTestReport()) {
+                    Label("Share results", systemImage: "square.and.arrow.up")
+                }
             }
 
             ForEach(LinkPresets.all) { preset in
@@ -362,6 +376,7 @@ struct LinkTesterView: View {
         .navigationTitle("Test Links")
         .navigationBarTitleDisplayMode(.inline)
         .onAppear(perform: refreshInstalled)
+        .onChange(of: model.linkResults) { copied = false }
         .confirmationDialog(
             "How did it go?",
             isPresented: askingVerdict,
