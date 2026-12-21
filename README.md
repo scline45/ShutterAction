@@ -23,7 +23,9 @@ A small iOS app that turns the iPhone **Camera Control** button into a launcher 
 
 1. Build and run the `ShutterAction` scheme on your iPhone (iOS 18 or later, iPhone 16 or later for Camera Control).
 2. **Settings › Camera › Camera Control** → choose Shutter Action.
-3. Open the app and pick a shortcut. Optional: create a shortcut named **Shutter Action Sync** with *Get My Shortcuts → Combine Text (New Lines) → Stop and Output*, then tap *Sync list from Shortcuts* to fill the picker.
+3. **Add the sync shortcut** so the app can see your shortcuts: [Get Shutter Action Sync](https://www.icloud.com/shortcuts/cf2c3dae03044021accf83c0d4d8348e). Keep its name exactly *Shutter Action Sync*.
+   (To build it yourself instead: *Get My Shortcuts → Combine Text (New Lines) → Stop and Output*.)
+4. Open the app, tap *Sync list from Shortcuts*, and pick the shortcut Camera Control should run.
 
 ## URL scheme
 
